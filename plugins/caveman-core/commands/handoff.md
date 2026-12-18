@@ -1,6 +1,6 @@
 ---
 description: End a session - record it in the ledger, update the living handoff note, optionally write a retro, commit, and print a prompt for the next session.
-argument-hint: "[--no-git] [--no-push] [--no-retro] [effort-slug]"
+argument-hint: "[--no-git] [--no-push] [--no-retro] [--local] [effort-slug]"
 ---
 
 > If `cavecore` isn't found, use `python -m caveman_core` with the same arguments (the package is installed but its Scripts folder isn't on PATH).
@@ -66,19 +66,25 @@ thread first; at the **hard** limit, hand off now. The handoff itself needs room
    (`cavecore tokens --limit 1`), what was committed and pushed, stale tasks if any, and the top
    next step.
 
-9. **Next-session prompt.** If work remains that a new Claude session can pick up, end your reply
-   with a ready-to-paste prompt for it, under the heading `Next-session prompt`, in one fenced
-   code block (` ```text `) so the user can copy it whole. Nothing comes after the block. Skip
-   this step, and say so in one line, when nothing is left or when every remaining step waits on
-   the user (a decision, a sign-off, something only they can do).
+9. **Local model queue** (only with `--local`, or when the user asks for Qwen, Ollama or local-model
+   steps). Follow the "Queue work" part of the `caveman-core:local-model` skill for the next steps
+   that suit a local model, and show its run command. Run this after the commit in step 7, so the
+   worktree starts from the finished work. Record the queue folder, worktree and queued briefs in
+   the handoff file, and make "review the local queue" the first step of the next-session prompt.
 
-   The new session knows nothing of this conversation, so the prompt must stand on its own:
-   - Open with the effort slug and the command that loads its history:
-     `cavecore work effort show <effort-slug>`, plus the handoff file path and the section to read.
-   - Say exactly what to do first, then the steps after it in priority order. Name files, work-item
-     IDs and commits rather than "the fix" or "the remaining work".
-   - State what the new session must not assume: uncommitted files and who owns them, work that is
-     built but not verified, decisions still waiting on the user.
-   - Say what done looks like, and include any model or effort the next step needs.
-   - Plain full sentences, whatever writing style this session uses. No secrets. Keep it short: point
-     to the ledger and handoff file for detail instead of repeating them.
+10. **Next-session prompt.** If work remains that a new Claude session can pick up, end your reply
+    with a ready-to-paste prompt for it, under the heading `Next-session prompt`, in one fenced
+    code block (` ```text `) so the user can copy it whole. Nothing comes after the block. Skip
+    this step, and say so in one line, when nothing is left or when every remaining step waits on
+    the user (a decision, a sign-off, something only they can do).
+
+    The new session knows nothing of this conversation, so the prompt must stand on its own:
+    - Open with the effort slug and the command that loads its history:
+      `cavecore work effort show <effort-slug>`, plus the handoff file path and the section to read.
+    - Say exactly what to do first, then the steps after it in priority order. Name files, work-item
+      IDs and commits rather than "the fix" or "the remaining work".
+    - State what the new session must not assume: uncommitted files and who owns them, work that is
+      built but not verified, decisions still waiting on the user.
+    - Say what done looks like, and include any model or effort the next step needs.
+    - Plain full sentences, whatever writing style this session uses. No secrets. Keep it short: point
+      to the ledger and handoff file for detail instead of repeating them.

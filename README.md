@@ -13,6 +13,9 @@ Every Caveman plugin declares `caveman-core` as a dependency and gets, for free:
 - **Token tracking** — hooks keep live per-session token counts in the ledger and
   warn when a session's context passes the workspace's limits, so you hand off
   before quality slips.
+- **Local model queue** — `/caveman-core:handoff --local` writes small task briefs that
+  Claude Code runs on a local Ollama model while your usage limit resets, in a
+  separate git worktree, for Claude to review afterwards.
 - **Session rules** — plugins can't ship a `CLAUDE.md`, so each one puts its
   always-on rules in `rules/session.md`, and core loads them at session start.
 - **Shared code** — `.env` loading, local-LLM (Ollama) calls, `doctor`, `backup`
