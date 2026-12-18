@@ -15,7 +15,8 @@ Every Caveman plugin declares `caveman-core` as a dependency and gets, for free:
   before quality slips.
 - **Local model queue** — `/caveman-core:handoff --local` writes small task briefs that
   Claude Code runs on a local Ollama model while your usage limit resets, in a
-  separate git worktree, for Claude to review afterwards.
+  separate git worktree, for Claude to review afterwards. Add `--schedule <text>` to
+  start the queue now and have a Claude session continue after the reset.
 - **Session rules** — plugins can't ship a `CLAUDE.md`, so each one puts its
   always-on rules in `rules/session.md`, and core loads them at session start.
 - **Shared code** — `.env` loading, local-LLM (Ollama) calls, `doctor`, `backup`
@@ -41,7 +42,7 @@ and answers your questions. Ask it anything later with `/caveman-core:setup <que
    import it alongside their other dependencies:
 
    ```bash
-   python -m pip install --user "caveman-core @ git+https://github.com/cavemancompanyllc/caveman-core@v1.8.1"
+   python -m pip install --user "caveman-core @ git+https://github.com/cavemancompanyllc/caveman-core@v1.9.0"
    python -m caveman_core --version
    ```
 

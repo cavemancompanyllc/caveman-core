@@ -1,11 +1,13 @@
 ---
-description: End a session - record it in the ledger, update the living handoff note, optionally write a retro, and commit. With --prompt, also print a prompt for the next session.
-argument-hint: "[--no-git] [--no-push] [--no-retro] [--local] [--prompt] [effort-slug]"
+description: End a session - record it in the ledger, update the living handoff note, optionally write a retro, and commit. With --prompt, also print a prompt for the next session. With --schedule, start a session that continues after the usage limit resets.
+argument-hint: "[--no-git] [--no-push] [--no-retro] [--local] [--prompt] [effort-slug] [--schedule <what to continue with>]"
 ---
 
 > If `cavecore` isn't found, use `python -m caveman_core` with the same arguments (the package is installed but its Scripts folder isn't on PATH).
 
 Perform a session handoff for this workspace. Arguments: $ARGUMENTS
+
+`--schedule` takes all the text after it, so it comes last. Flags and the effort slug go before it.
 
 Write everything below for a reader with zero memory of this conversation.
 
@@ -73,7 +75,29 @@ thread first; at the **hard** limit, hand off now. The handoff itself needs room
    the handoff file, with "review the local queue" as the first next step there (and in the
    next-session prompt, if there is one).
 
-10. **Next-session prompt** (only with `--prompt`, or when the user asks for one). Without it, don't
+10. **Schedule the continuation** (only with `--schedule`). Create a one-time session that picks the
+    work up after the usage limit resets. The text after the flag says what it should do; with no
+    text, it continues with the next steps in the handoff file.
+
+    - **Time.** If the text names a time, use it. Otherwise read the plan limits with the desktop
+      app's `get_usage` tool and use 5 minutes after the 5-hour reset, or after the weekly reset if
+      a weekly limit is the one that is used up. If neither tool nor text gives a time, ask.
+    - **Create it** with the app's `create_scheduled_task` tool, using `fireAt` with the local
+      timezone offset. Set a model only if the user named one. If that tool isn't available (for
+      example in a terminal session), say the session was not scheduled and print the prompt instead.
+    - **The prompt** follows the same rules as step 11, and also: starts with the workspace's
+      absolute path and tells the session to work there and read its `CLAUDE.md`; gives the user's
+      text word for word; says nobody is watching, so it must stop and write down its question
+      rather than guess at anything that needs the user's approval; names the writes it may make
+      (edit files, commit, push), because scheduled runs only take write actions the prompt asks
+      for, and none the user hasn't already approved or made routine; and ends with running
+      `/caveman-core:handoff` without `--schedule`.
+    - **With `--local`**, start the queue yourself once it is ready, as the skill describes, instead
+      of only showing the command. The prompt then starts with "review the local queue".
+    - **Report** the local time it will run, the permission mode the tool says it was saved with, and
+      that the computer must be awake with the Claude app open.
+
+11. **Next-session prompt** (only with `--prompt`, or when the user asks for one). Without it, don't
     print a prompt or mention that it was skipped. If work remains that a new Claude session can pick up, end your reply
     with a ready-to-paste prompt for it, under the heading `Next-session prompt`, in one fenced
     code block (` ```text `) so the user can copy it whole. Nothing comes after the block. Skip

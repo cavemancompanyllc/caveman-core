@@ -26,6 +26,12 @@ if ($LASTEXITCODE) { throw "Ollama has no model named $Model" }
 
 $briefs = @(Get-ChildItem $queue -Filter '*.md' | Where-Object Name -match '^\d+-' | Sort-Object Name)
 if (-not $briefs) { Write-Host 'No briefs in the queue.'; return }
+$lock = Join-Path $queue 'running.txt'   # holds this runner's process ID while the queue is being worked
+if (Test-Path $lock) {
+    $other = Get-Process -Id ([int](Get-Content $lock -TotalCount 1)) -ErrorAction SilentlyContinue
+    if ($other -and $other.ProcessName -eq 'pwsh') { throw "The queue is already running (process $($other.Id))" }
+}
+Set-Content $lock $PID
 foreach ($d in 'done', 'failed', 'logs') { New-Item -ItemType Directory -Force (Join-Path $queue $d) | Out-Null }
 
 $allowFile = Join-Path $queue 'allowedtools.txt'
@@ -58,5 +64,8 @@ try {
         Add-Content (Join-Path $queue 'results.txt') $line
         Write-Host $line
     }
-} finally { Pop-Location }
+} finally {
+    Pop-Location
+    Remove-Item $lock -ErrorAction SilentlyContinue
+}
 Write-Host "Finished. Results are unreviewed: ask Claude to review the local queue."

@@ -52,24 +52,42 @@ The queue folder is `local-queue/` beside the handoff file that `cavecore which`
    The 64K context matters: Claude Code alone uses about 30K. For a smaller GPU, pass another
    tool-capable model with `-Model`. Ollama is shared, so never restart it or unload models.
 8. **Give the user the run command**, with absolute paths, in its own code block. Don't run it
-   yourself unless asked:
+   yourself unless asked, or unless the handoff has both `--local` and `--schedule`:
 
    ```powershell
    pwsh -NoProfile -File <queue>\run-queue.ps1 -Worktree <worktree>
    ```
 
+   To start it yourself so that it outlives this session, open it in its own window:
+
+   ```powershell
+   Start-Process pwsh -ArgumentList '-NoProfile -File "<queue>\run-queue.ps1" -Worktree "<worktree>"'
+   ```
+
+   Then confirm that `running.txt` appeared in the queue folder. It holds the runner's process ID
+   and goes away when the queue ends.
+
+## Use it as a tier while orchestrating
+
+When a job has several simple, independent steps that meet the "Pick tasks" rules, they can run on
+the local model while Claude subagents do the harder ones. Queue them as above, run the script in
+the background, and review each commit before building on it. The model does one brief at a time,
+and writing and reviewing briefs costs Claude tokens, so don't do this for a single small edit.
+
 ## Review the results
 
 Treat the output as an unreviewed contribution. The model's own report proves nothing.
 
-1. Read `results.txt`. `done` only means the session ended without an error, not that the task
+1. If `running.txt` names a live `pwsh` process, the queue is still going. Review only the briefs in
+   `results.txt`, and change nothing in the worktree or the remaining briefs.
+2. Read `results.txt`. `done` only means the session ended without an error, not that the task
    worked. Each brief that changed files has its own commit in the worktree. Failed briefs are in
    `failed/`, with output in `logs/`. A non-zero denied count means it tried something not allowed.
-2. For each commit, read the brief in `done/` and the diff (`git -C <worktree> show <sha>`). Check
+3. For each commit, read the brief in `done/` and the diff (`git -C <worktree> show <sha>`). Check
    the scope, look for weakened or deleted tests, and run the check yourself.
-3. Bring accepted work over with `git cherry-pick -n <sha>` in the main checkout, only if the files
+4. Bring accepted work over with `git cherry-pick -n <sha>` in the main checkout, only if the files
    it touches have no uncommitted changes and nothing else is staged there. Then commit by the
    workspace's own rules.
-4. Report each brief as accepted, fixed or rejected, with the reason. Archive the reviewed briefs,
+5. Report each brief as accepted, fixed or rejected, with the reason. Archive the reviewed briefs,
    logs and `results.txt` in `reviewed/<date>/` so they aren't reviewed twice. Remove the worktree
    only when the user agrees.
