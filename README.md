@@ -38,7 +38,7 @@ and answers your questions. Ask it anything later with `/caveman-core:setup <que
    import it alongside their other dependencies:
 
    ```bash
-   python -m pip install --user "caveman-core @ git+https://github.com/cavemancompanyllc/caveman-core@v1.7.1"
+   python -m pip install --user "caveman-core @ git+https://github.com/cavemancompanyllc/caveman-core@v1.7.2"
    python -m caveman_core --version
    ```
 
