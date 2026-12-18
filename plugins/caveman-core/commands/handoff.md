@@ -1,6 +1,6 @@
 ---
-description: End a session - record it in the ledger, update the living handoff note, optionally write a retro, commit, and print a prompt for the next session.
-argument-hint: "[--no-git] [--no-push] [--no-retro] [--local] [effort-slug]"
+description: End a session - record it in the ledger, update the living handoff note, optionally write a retro, and commit. With --prompt, also print a prompt for the next session.
+argument-hint: "[--no-git] [--no-push] [--no-retro] [--local] [--prompt] [effort-slug]"
 ---
 
 > If `cavecore` isn't found, use `python -m caveman_core` with the same arguments (the package is installed but its Scripts folder isn't on PATH).
@@ -70,9 +70,11 @@ thread first; at the **hard** limit, hand off now. The handoff itself needs room
    steps). Follow the "Queue work" part of the `caveman-core:local-model` skill for the next steps
    that suit a local model, and show its run command. Run this after the commit in step 7, so the
    worktree starts from the finished work. Record the queue folder, worktree and queued briefs in
-   the handoff file, and make "review the local queue" the first step of the next-session prompt.
+   the handoff file, with "review the local queue" as the first next step there (and in the
+   next-session prompt, if there is one).
 
-10. **Next-session prompt.** If work remains that a new Claude session can pick up, end your reply
+10. **Next-session prompt** (only with `--prompt`, or when the user asks for one). Without it, don't
+    print a prompt or mention that it was skipped. If work remains that a new Claude session can pick up, end your reply
     with a ready-to-paste prompt for it, under the heading `Next-session prompt`, in one fenced
     code block (` ```text `) so the user can copy it whole. Nothing comes after the block. Skip
     this step, and say so in one line, when nothing is left or when every remaining step waits on
